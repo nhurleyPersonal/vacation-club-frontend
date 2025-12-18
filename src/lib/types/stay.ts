@@ -1,0 +1,21 @@
+export type Stay = {
+	id: number;
+	name: string;
+	country: string;
+	city: string;
+	state: string;
+	style: string;
+	availability: string;
+	groupType: boolean;
+	normalPrice: number;
+	memberPrice: number;
+	handle: string;
+	roomCount: number;
+	maxGuests: number;
+	xCoordinate: number;
+	yCoordinate: number;
+	slug: string;
+	images: string[];
+	retreat: boolean;
+	notes: string;
+};
