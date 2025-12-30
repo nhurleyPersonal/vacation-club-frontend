@@ -15,8 +15,6 @@ export const GET: RequestHandler = async ({ fetch }) => {
 				while (true) {
 					const url = `${baseUrl}/stays?populate=*&pagination[page]=${page}&pagination[pageSize]=${pageSize}`;
 
-					console.log(baseUrl, apiKey);
-
 					const response = await fetch(url, {
 						headers: { Authorization: `Bearer ${apiKey}` },
 					});
@@ -49,6 +47,8 @@ export const GET: RequestHandler = async ({ fetch }) => {
 						retreat: !!item.retreat,
 						notes: item.notes || "",
 					}));
+
+					console.log(staysData);
 
 					controller.enqueue(encoder.encode(JSON.stringify(chunk) + "\n"));
 
