@@ -19,6 +19,8 @@ export const GET: RequestHandler = async ({ fetch }) => {
 						headers: { Authorization: `Bearer ${apiKey}` },
 					});
 
+					console.log(response);
+
 					if (!response.ok) break;
 
 					const data = await response.json();
