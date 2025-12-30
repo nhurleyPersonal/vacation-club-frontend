@@ -19,8 +19,6 @@ export const GET: RequestHandler = async ({ fetch }) => {
 						headers: { Authorization: `Bearer ${apiKey}` },
 					});
 
-					console.log(response);
-
 					if (!response.ok) break;
 
 					const data = await response.json();
@@ -49,8 +47,6 @@ export const GET: RequestHandler = async ({ fetch }) => {
 						retreat: !!item.retreat,
 						notes: item.notes || "",
 					}));
-
-					console.log(staysData);
 
 					controller.enqueue(encoder.encode(JSON.stringify(chunk) + "\n"));
 
