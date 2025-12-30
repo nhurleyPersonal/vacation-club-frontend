@@ -1,70 +1,72 @@
-import { env } from '$env/dynamic/private';
-import type { RequestHandler } from './$types';
+import { env } from "$env/dynamic/private";
+import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ fetch }) => {
-  const baseUrl = env.CMS_URL;
-  const apiKey = env.STRAPI_API_KEY;
-  const pageSize = 100;
+	const baseUrl = env.CMS_URL;
+	const apiKey = env.STRAPI_API_KEY;
+	const pageSize = 100;
 
-  const stream = new ReadableStream({
-    async start(controller) {
-      let page = 1;
-      const encoder = new TextEncoder();
+	const stream = new ReadableStream({
+		async start(controller) {
+			let page = 1;
+			const encoder = new TextEncoder();
 
-      try {
-        while (true) {
-          const url = `${baseUrl}/stays?populate=*&pagination[page]=${page}&pagination[pageSize]=${pageSize}`;
+			try {
+				while (true) {
+					const url = `${baseUrl}/stays?populate=*&pagination[page]=${page}&pagination[pageSize]=${pageSize}`;
 
-          const response = await fetch(url, {
-            headers: { Authorization: `Bearer ${apiKey}` }
-          });
+					console.log(baseUrl, apiKey);
 
-          if (!response.ok) break;
+					const response = await fetch(url, {
+						headers: { Authorization: `Bearer ${apiKey}` },
+					});
 
-          const data = await response.json();
-          const staysData = data.data;
+					if (!response.ok) break;
 
-          if (!staysData || staysData.length === 0) break;
+					const data = await response.json();
+					const staysData = data.data;
 
-          const chunk = staysData.map((item: any) => ({
-            id: item.id,
-            name: item.Name,
-            country: item.country?.Name || '',
-            city: item.City,
-            state: item.State,
-            style: item.Style,
-            availability: item.Availability,
-            groupType: item.GroupType,
-            normalPrice: item.NormalPrice,
-            memberPrice: item.MemberPrice,
-            handle: item.Handle,
-            roomCount: item.RoomCount,
-            maxGuests: item.MaxGuests,
-            xCoordinate: item.xcoord,
-            yCoordinate: item.ycoord,
-            slug: item.slug,
-            images: item.Photos?.map((img: any) => img.url) || [],
-            retreat: !!item.retreat,
-            notes: item.notes || ''
-          }));
+					if (!staysData || staysData.length === 0) break;
 
-          controller.enqueue(encoder.encode(JSON.stringify(chunk) + '\n'));
+					const chunk = staysData.map((item: any) => ({
+						id: item.id,
+						name: item.Name,
+						country: item.country?.Name || "",
+						city: item.City,
+						state: item.State,
+						style: item.Style,
+						availability: item.Availability,
+						groupType: item.GroupType,
+						normalPrice: item.NormalPrice,
+						memberPrice: item.MemberPrice,
+						handle: item.Handle,
+						roomCount: item.RoomCount,
+						maxGuests: item.MaxGuests,
+						xCoordinate: item.xcoord,
+						yCoordinate: item.ycoord,
+						slug: item.slug,
+						images: item.Photos?.map((img: any) => img.url) || [],
+						retreat: !!item.retreat,
+						notes: item.notes || "",
+					}));
 
-          if (staysData.length < pageSize) break;
-          page++;
-        }
-      } catch (err) {
-        console.error('Streaming error:', err);
-      } finally {
-        controller.close();
-      }
-    }
-  });
+					controller.enqueue(encoder.encode(JSON.stringify(chunk) + "\n"));
 
-  return new Response(stream, {
-    headers: {
-      'Content-Type': 'application/x-ndjson',
-      'Cache-Control': 'no-cache'
-    }
-  });
+					if (staysData.length < pageSize) break;
+					page++;
+				}
+			} catch (err) {
+				console.error("Streaming error:", err);
+			} finally {
+				controller.close();
+			}
+		},
+	});
+
+	return new Response(stream, {
+		headers: {
+			"Content-Type": "application/x-ndjson",
+			"Cache-Control": "no-cache",
+		},
+	});
 };
