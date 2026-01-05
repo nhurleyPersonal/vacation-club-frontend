@@ -170,6 +170,17 @@
 					</div>
 				</div>
 
+				<button
+					class="request-btn"
+					onclick={() =>
+						window.open(
+							`https://www.thevacationclub.co/request-to-stay-form?full-name=${encodeURIComponent(stay.name)}`,
+							'_blank'
+						)}
+				>
+					Request to Stay
+				</button>
+
 				{#if stay.notes}
 					<div class="notes-section">
 						<h3>Notes</h3>
@@ -441,6 +452,25 @@
 	.stat-value {
 		font-weight: 600;
 		color: #333;
+	}
+
+	.request-btn {
+		width: 100%;
+		padding: 1rem;
+		background: #1a1a1a;
+		color: white;
+		border: none;
+		border-radius: 8px;
+		font-size: 1rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background 0.2s;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+	}
+
+	.request-btn:hover {
+		background: #333;
 	}
 
 	.notes-section h3 {
