@@ -3,6 +3,7 @@
 	import { selectedStay } from '$lib/stores/stayStore';
 
 	let { stay }: { stay: Stay } = $props();
+	let imageFailed = $state(false);
 
 	const formatCurrency = (amount: number) => {
 		return new Intl.NumberFormat('en-US', {
@@ -21,10 +22,30 @@
 	onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && ($selectedStay = stay)}
 >
 	<div class="image-container">
-		{#if stay.images && stay.images.length > 0}
-			<img src={stay.images[0]} alt={stay.name} loading="lazy" />
+		{#if stay.images && stay.images.length > 0 && !imageFailed}
+			<img
+				src={stay.images[0]}
+				alt={stay.name}
+				loading="lazy"
+				onerror={() => (imageFailed = true)}
+			/>
 		{:else}
-			<div class="placeholder">No Image</div>
+			<div class="placeholder">
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					width="32"
+					height="32"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.5"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+					<polyline points="9 22 9 12 15 12 15 22" />
+				</svg>
+			</div>
 		{/if}
 		{#if stay.retreat}
 			<span class="badge">Retreat</span>
@@ -100,8 +121,21 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: #999;
-		font-size: 0.875rem;
+		background-color: #f8f8f8; /* Very light gray */
+		color: #d1d5db; /* Subtle icon color */
+	}
+
+	.badge {
+		position: absolute;
+		top: 8px;
+		left: 8px;
+		background: rgba(0, 0, 0, 0.7);
+		color: white;
+		padding: 2px 6px;
+		border-radius: 3px;
+		font-size: 0.65rem;
+		font-weight: 600;
+		text-transform: uppercase;
 	}
 
 	.badge {

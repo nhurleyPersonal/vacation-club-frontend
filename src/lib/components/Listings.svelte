@@ -1,77 +1,66 @@
 <script lang="ts">
-	import { allStaysFiltered } from '$lib/stores/stayStore';
-	import { selectedStay } from '$lib/stores/stayStore';
+	import { allStaysFiltered, searchQuery } from '$lib/stores/stayStore';
 	import ListingCard from './ListingCard.svelte';
 	import FilterPanel from './FilterPanel.svelte';
 	import { createVirtualizer } from '@tanstack/svelte-virtual';
 
-	let scrollContainer = $state<HTMLDivElement | null>(null);
-	let showFilters = $state(false);
-	let isExpanded = $state(true);
-	let virtualizer = $state<any>(null);
+	let scrollContainer: HTMLDivElement;
+	let showFilters = false;
 
-	// Replicate the behavior of $: virtualizer = ...
-	// This effect runs whenever $allStaysFiltered changes, recreating the virtualizer
-	$effect(() => {
-		virtualizer = createVirtualizer({
-			count: $allStaysFiltered.length,
-			getScrollElement: () => scrollContainer,
-			estimateSize: () => 310,
-			overscan: 5
-		});
+	$: virtualizer = createVirtualizer({
+		count: $allStaysFiltered.length,
+		getScrollElement: () => scrollContainer,
+		estimateSize: () => 310,
+		overscan: 5
 	});
 
-	function toggleMobileSheet() {
-		if (window.innerWidth <= 768) {
-			isExpanded = !isExpanded;
-		}
-	}
+	$: items = $virtualizer.getVirtualItems();
 </script>
 
-<div class="listings-wrapper {isExpanded ? 'expanded' : 'collapsed'}">
-	<!-- Mobile Drag Handle -->
-	<div
-		class="mobile-handle-container"
-		onclick={toggleMobileSheet}
-		role="button"
-		tabindex="0"
-		onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && toggleMobileSheet()}
-	>
-		<div class="mobile-handle"></div>
+<div class="listings-wrapper">
+	<div class="header-group">
+		<div class="top-bar">
+			<h2>{$allStaysFiltered.length} Stays</h2>
+			<button
+				class="filter-btn"
+				on:click={() => (showFilters = !showFilters)}
+				aria-label="Toggle filters"
+			>
+				Filters
+			</button>
+		</div>
+
+		<div class="search-bar">
+			<input
+				type="text"
+				bind:value={$searchQuery}
+				placeholder="Search stays..."
+				class="search-input"
+			/>
+		</div>
 	</div>
 
-	<div class="header">
-		<h2 onclick={toggleMobileSheet}>{$allStaysFiltered.length} Stays</h2>
-		<button
-			class="filter-btn"
-			onclick={() => (showFilters = !showFilters)}
-			aria-label="Toggle filters"
-		>
-			Filters
-		</button>
-	</div>
+	<div class="content-area">
+		{#if showFilters}
+			<FilterPanel onClose={() => (showFilters = false)} />
+		{/if}
 
-	{#if showFilters}
-		<FilterPanel onClose={() => (showFilters = false)} />
-	{/if}
-
-	<div class="scroll-container" bind:this={scrollContainer}>
-		{#if virtualizer}
+		<div class="scroll-container" bind:this={scrollContainer}>
 			<div
 				class="virtual-list"
 				style="height: {$virtualizer.getTotalSize()}px; position: relative;"
 			>
-				{#each $virtualizer.getVirtualItems() as row (row.index)}
+				{#each items as row (row.index)}
 					<div
 						class="virtual-item"
 						style="
-							position: absolute;
-							top: 0;
-							left: 0;
-							width: 100%;
-							height: {row.size}px;
-							transform: translateY({row.start}px);
-						"
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: {row.size}px;
+              transform: translateY({row.start}px);
+            "
 					>
 						<div class="card-wrapper">
 							{#if $allStaysFiltered[row.index]}
@@ -81,7 +70,7 @@
 					</div>
 				{/each}
 			</div>
-		{/if}
+		</div>
 	</div>
 </div>
 
@@ -97,33 +86,30 @@
 		z-index: 1000;
 		display: flex;
 		flex-direction: column;
+
 		background: rgba(255, 255, 255, 0.98);
 		border-radius: 12px;
 		box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
 		border: 1px solid rgba(0, 0, 0, 0.05);
 		pointer-events: auto;
 		overflow: hidden;
-		transition:
-			transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-			height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
-	.mobile-handle-container {
-		display: none;
-	}
-
-	.header {
+	.header-group {
 		background: white;
-		padding: 0.75rem 1rem;
-		border-bottom: 1px solid #eee;
 		z-index: 10;
+		flex-shrink: 0;
+	}
+
+	.top-bar {
+		padding: 0.75rem 1rem;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		flex-shrink: 0; /* Prevent header from shrinking */
+		border-bottom: 1px solid #eee;
 	}
 
-	.header h2 {
+	.header-group h2 {
 		margin: 0;
 		font-size: 1rem;
 		color: #1a1a1a;
@@ -146,6 +132,36 @@
 		border-color: #1a1a1a;
 		color: #1a1a1a;
 		background: #f9f9f9;
+	}
+
+	.search-bar {
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid #eee;
+	}
+
+	.search-input {
+		width: 100%;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid #e0e0e0;
+		border-radius: 6px;
+		font-size: 0.9rem;
+		background: #f9f9f9;
+		transition: all 0.2s;
+		box-sizing: border-box;
+	}
+
+	.search-input:focus {
+		background: white;
+		border-color: #1a1a1a;
+		outline: none;
+	}
+
+	.content-area {
+		position: relative;
+		flex: 1;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
 	}
 
 	.scroll-container {
@@ -173,45 +189,23 @@
 	/* Mobile Styles */
 	@media (max-width: 768px) {
 		.listings-wrapper {
+			position: fixed; /* Fix to viewport */
 			top: auto;
 			bottom: 0;
 			left: 0;
 			right: 0;
 			width: 100%;
+			min-width: 0;
 			max-width: none;
+			height: 50vh; /* Takes up half screen height on mobile */
 			border-radius: 16px 16px 0 0;
 			border: none;
-			box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+			box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.15);
 		}
 
-		.listings-wrapper.expanded {
-			height: 66vh; /* Takes up 2/3 of the screen */
-		}
-
-		.listings-wrapper.collapsed {
-			height: 60px; /* Only shows the header/handle */
-		}
-
-		.mobile-handle-container {
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			padding: 8px 0 4px 0;
-			background: white;
-			cursor: pointer;
-			flex-shrink: 0;
-		}
-
-		.mobile-handle {
-			width: 40px;
-			height: 4px;
-			background-color: #e0e0e0;
-			border-radius: 2px;
-		}
-
-		.header {
-			padding-top: 0;
-			border-bottom: 1px solid #f0f0f0;
+		/* Optional: Make the card items slightly more compact on mobile */
+		.card-wrapper {
+			padding: 0.25rem 0;
 		}
 	}
 </style>

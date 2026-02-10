@@ -6,6 +6,7 @@ export const allStays = writable<Stay[]>([]);
 export const mapBounds = writable<L.LatLngBounds | null>(null);
 export const retreatsOnly = writable<boolean>(false);
 export const selectedStay = writable<Stay | null>(null);
+export const searchQuery = writable<string>("");
 
 export const filters = writable({
 	countries: [] as string[],
@@ -18,10 +19,18 @@ const MAX_DISPLAY_COUNT = 100;
 const MIN_VIEWPORT_DISPLAY = 3000;
 
 export const allStaysFiltered = derived(
-	[allStays, retreatsOnly, mapBounds, filters],
-	([$allStays, $retreatsOnly, $mapBounds, $filters]) => {
+	[allStays, retreatsOnly, mapBounds, filters, searchQuery],
+	([$allStays, $retreatsOnly, $mapBounds, $filters, $searchQuery]) => {
 		return $allStays.filter((stay) => {
 			if ($retreatsOnly ? !stay.retreat : stay.retreat) return false;
+
+			if ($searchQuery) {
+				const query = $searchQuery.toLowerCase().trim();
+				const content = `${stay.name} ${stay.country} ${stay.city} ${stay.state || ""
+					} ${stay.style} ${stay.memberPrice} ${stay.normalPrice} ${stay.notes || ""
+					}`.toLowerCase();
+				if (!content.includes(query)) return false;
+			}
 
 			if ($mapBounds) {
 				if (!stay.xCoordinate || !stay.yCoordinate) return false;
@@ -63,9 +72,9 @@ function getDistanceFromLatLonInKm(
 	const a =
 		Math.sin(dLat / 2) * Math.sin(dLat / 2) +
 		Math.cos(deg2rad(lat1)) *
-			Math.cos(deg2rad(lat2)) *
-			Math.sin(dLon / 2) *
-			Math.sin(dLon / 2);
+		Math.cos(deg2rad(lat2)) *
+		Math.sin(dLon / 2) *
+		Math.sin(dLon / 2);
 	const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 	return R * c;
 }

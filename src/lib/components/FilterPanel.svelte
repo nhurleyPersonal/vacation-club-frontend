@@ -140,16 +140,17 @@
 <style>
 	.filter-overlay {
 		position: absolute;
-		top: 57px; /* Height of the header */
+		top: 0;
 		left: 0;
 		right: 0;
+		bottom: 0;
 		background: #ffffff;
 		z-index: 20;
 		border-bottom: 1px solid #eee;
 		box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 		display: flex;
 		flex-direction: column;
-		max-height: calc(100% - 60px);
+		/* Height is now controlled by the parent content-area */
 	}
 
 	.filter-header {
