@@ -4,14 +4,6 @@
 
 	let { stay }: { stay: Stay } = $props();
 	let imageFailed = $state(false);
-
-	const formatCurrency = (amount: number) => {
-		return new Intl.NumberFormat('en-US', {
-			style: 'currency',
-			currency: 'USD',
-			maximumFractionDigits: 0
-		}).format(amount);
-	};
 </script>
 
 <div
@@ -68,17 +60,6 @@
 				<span class="value">{stay.roomCount}</span>
 			</div>
 		</div>
-
-		<div class="footer">
-			<div class="price-block">
-				<span class="price-label">Public</span>
-				<span class="price strike">{formatCurrency(stay.normalPrice)}</span>
-			</div>
-			<div class="price-block highlight">
-				<span class="price-label">Member</span>
-				<span class="price">{formatCurrency(stay.memberPrice)}</span>
-			</div>
-		</div>
 	</div>
 </div>
 
@@ -90,7 +71,6 @@
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 		display: flex;
 		flex-direction: column;
-		height: 100%;
 		transition: transform 0.2s;
 		border: 1px solid #eee;
 		cursor: pointer;
@@ -138,25 +118,11 @@
 		text-transform: uppercase;
 	}
 
-	.badge {
-		position: absolute;
-		top: 8px;
-		left: 8px;
-		background: rgba(0, 0, 0, 0.7);
-		color: white;
-		padding: 2px 6px;
-		border-radius: 3px;
-		font-size: 0.65rem;
-		font-weight: 600;
-		text-transform: uppercase;
-	}
-
 	.content {
 		padding: 10px;
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		flex: 1;
 	}
 
 	.header h3 {
@@ -184,49 +150,11 @@
 		gap: 10px;
 		font-size: 0.75rem;
 		color: #666;
-		border-bottom: 1px solid #f0f0f0;
-		padding-bottom: 6px;
-		margin-bottom: 2px;
 	}
 
 	.stat {
 		display: flex;
 		gap: 4px;
-	}
-
-	.footer {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-end;
-	}
-
-	.price-block {
-		display: flex;
-		flex-direction: column;
-		line-height: 1;
-	}
-
-	.price-label {
-		color: #999;
-		font-size: 0.65rem;
-		text-transform: uppercase;
-		margin-bottom: 2px;
-	}
-
-	.price {
-		font-weight: 600;
-		font-size: 0.95rem;
-		color: #1a1a1a;
-	}
-
-	.strike {
-		text-decoration: line-through;
-		color: #aaa;
-		font-size: 0.8rem;
-	}
-
-	.highlight .price {
-		color: #2563eb;
 	}
 
 	/* Mobile Adjustments */
@@ -241,10 +169,6 @@
 		}
 
 		.header h3 {
-			font-size: 0.9rem;
-		}
-
-		.price {
 			font-size: 0.9rem;
 		}
 	}

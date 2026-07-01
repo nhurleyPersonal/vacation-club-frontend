@@ -72,10 +72,16 @@
 
 					L.marker([stay.xCoordinate, stay.yCoordinate], { icon }).addTo(markerLayer!);
 
+					const getIconType = () => {
+						if (stay.retreat) return 'retreat';
+						if (stay.style?.toLowerCase().includes('hotel')) return 'hotel';
+						return 'house';
+					};
+
 					const component = mount(MapMarker, {
 						target: iconContainer,
 						props: {
-							price: stay.memberPrice,
+							type: getIconType(),
 							count: count,
 							onClick: () => {
 								selectedStay.set(stay);

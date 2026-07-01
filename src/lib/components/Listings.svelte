@@ -10,7 +10,7 @@
 	$: virtualizer = createVirtualizer({
 		count: $allStaysFiltered.length,
 		getScrollElement: () => scrollContainer,
-		estimateSize: () => 310,
+		estimateSize: () => 240,
 		overscan: 5
 	});
 
@@ -181,7 +181,7 @@
 	}
 
 	.card-wrapper {
-		padding: 0.5rem 0;
+		padding: 0.375rem 0;
 		height: 100%;
 		box-sizing: border-box;
 	}
@@ -205,7 +205,7 @@
 
 		/* Optional: Make the card items slightly more compact on mobile */
 		.card-wrapper {
-			padding: 0.25rem 0;
+			padding: 0.2rem 0;
 		}
 	}
 </style>

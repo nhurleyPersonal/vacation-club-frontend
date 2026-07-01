@@ -48,14 +48,6 @@
 		}
 	}
 
-	const formatCurrency = (val: number) => {
-		return new Intl.NumberFormat('en-US', {
-			style: 'currency',
-			currency: 'USD',
-			maximumFractionDigits: 0
-		}).format(val);
-	};
-
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') {
 			onClose();
@@ -142,17 +134,6 @@
 					<p class="location">
 						{stay.city}, {stay.state ? `${stay.state}, ` : ''}{stay.country}
 					</p>
-				</div>
-
-				<div class="price-card">
-					<div class="price-row">
-						<span class="label">Public Price</span>
-						<span class="value strike">{formatCurrency(stay.normalPrice)}</span>
-					</div>
-					<div class="price-row highlight">
-						<span class="label">Member Price</span>
-						<span class="value">{formatCurrency(stay.memberPrice)}</span>
-					</div>
 				</div>
 
 				<div class="stats-grid">
@@ -391,42 +372,6 @@
 	.location {
 		margin: 0;
 		color: #666;
-	}
-
-	.price-card {
-		background: #f9f9f9;
-		padding: 1rem;
-		border-radius: 8px;
-		display: flex;
-		justify-content: space-between;
-		border: 1px solid #eee;
-	}
-
-	.price-row {
-		display: flex;
-		flex-direction: column;
-	}
-
-	.label {
-		font-size: 0.75rem;
-		color: #888;
-		text-transform: uppercase;
-		margin-bottom: 0.25rem;
-	}
-
-	.value {
-		font-size: 1.1rem;
-		font-weight: 600;
-	}
-
-	.strike {
-		text-decoration: line-through;
-		color: #aaa;
-		font-size: 1rem;
-	}
-
-	.highlight .value {
-		color: #2563eb;
 	}
 
 	.stats-grid {

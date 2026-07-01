@@ -1,19 +1,21 @@
 <script lang="ts">
+	import { Home, Hotel, Tent } from 'lucide-svelte';
+
 	let {
-		price,
+		type,
 		count = 0,
 		onClick
-	} = $props<{ price: number; count?: number; onClick?: () => void }>();
-
-	const formattedPrice = new Intl.NumberFormat('en-US', {
-		style: 'currency',
-		currency: 'USD',
-		maximumFractionDigits: 0
-	}).format(price);
+	} = $props<{ type: 'house' | 'hotel' | 'retreat'; count?: number; onClick?: () => void }>();
 </script>
 
 <button class="marker-pill" onclick={onClick}>
-	{formattedPrice}
+	{#if type === 'house'}
+		<Home size={18} strokeWidth={2} />
+	{:else if type === 'hotel'}
+		<Hotel size={18} strokeWidth={2} />
+	{:else}
+		<Tent size={18} strokeWidth={2} />
+	{/if}
 
 	{#if count > 0}
 		<div class="count-badge">+{count}</div>
@@ -30,7 +32,7 @@
 		color: white;
 		border: 1px solid rgba(255, 255, 255, 0.2);
 		border-radius: 9999px;
-		padding: 4px 10px;
+		padding: 6px;
 		font-weight: 700;
 		font-size: 13px;
 		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -39,6 +41,9 @@
 			transform 0.1s ease,
 			background-color 0.2s ease;
 		white-space: nowrap;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.marker-pill:hover {
@@ -49,9 +54,9 @@
 
 	.count-badge {
 		position: absolute;
-		top: -6px;
-		right: -6px;
-		background-color: #ff0080; /* Hot pink or brand color */
+		top: -8px;
+		right: -8px;
+		background-color: #ff0080;
 		color: white;
 		font-size: 10px;
 		height: 16px;
