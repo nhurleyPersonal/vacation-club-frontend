@@ -10,7 +10,7 @@
 	$: virtualizer = createVirtualizer({
 		count: $allStaysFiltered.length,
 		getScrollElement: () => scrollContainer,
-		estimateSize: () => 240,
+		estimateSize: () => 250,
 		overscan: 5
 	});
 
