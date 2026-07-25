@@ -127,28 +127,36 @@
 				<div class="header">
 					<div class="badges">
 						{#if stay.retreat}<span class="badge retreat">Retreat</span>{/if}
-						<span class="badge style">{stay.style}</span>
+						<span class="badge style">{stay.style || '-'}</span>
 						{#if stay.groupType}<span class="badge group">Group</span>{/if}
 					</div>
-					<h2>{stay.name}</h2>
+					<h2>{stay.name || '-'}</h2>
 					<p class="location">
-						{stay.city}, {stay.state ? `${stay.state}, ` : ''}{stay.country}
+						{stay.city || '-'}{stay.state ? `, ${stay.state}` : ''}{stay.country ? `, ${stay.country}` : ''}
 					</p>
 				</div>
 
 				<div class="stats-grid">
 					<div class="stat-item">
 						<span class="stat-label">Guests</span>
-						<span class="stat-value">{stay.maxGuests}</span>
+						<span class="stat-value">{stay.maxGuests || '-'}</span>
 					</div>
 					<div class="stat-item">
 						<span class="stat-label">Rooms</span>
-						<span class="stat-value">{stay.roomCount}</span>
+						<span class="stat-value">{stay.roomCount || '-'}</span>
 					</div>
-					<div class="stat-item">
-						<span class="stat-label">Availability</span>
-						<span class="stat-value">{stay.availability}</span>
-					</div>
+					{#if stay.retreat && stay.stayDuration}
+						<div class="stat-item">
+							<span class="stat-label">Duration</span>
+							<span class="stat-value">{stay.stayDuration || '-'}</span>
+						</div>
+					{/if}
+					{#if stay.retreat && stay.availableDateFrames}
+						<div class="stat-item">
+							<span class="stat-label">Available Dates</span>
+							<span class="stat-value">{stay.availableDateFrames || '-'}</span>
+						</div>
+					{/if}
 				</div>
 
 				<button
@@ -162,10 +170,58 @@
 					Request to Stay
 				</button>
 
+				{#if stay.retreat}
+					{#if stay.bedrooms || stay.beds || stay.bathrooms}
+						<div class="retreat-section">
+							<h3>Layout</h3>
+							<div class="layout-grid-retreat">
+								{#if stay.bedrooms}
+									<div class="layout-item">
+										<span class="layout-value">{stay.bedrooms || '-'}</span>
+										<span class="layout-label">Bedroom{stay.bedrooms !== 1 ? 's' : ''}</span>
+									</div>
+								{/if}
+								{#if stay.beds}
+									<div class="layout-item">
+										<span class="layout-value">{stay.beds || '-'}</span>
+										<span class="layout-label">Bed{stay.beds !== 1 ? 's' : ''}</span>
+									</div>
+								{/if}
+								{#if stay.bathrooms}
+									<div class="layout-item">
+										<span class="layout-value">{stay.bathrooms || '-'}</span>
+										<span class="layout-label">Bathroom{stay.bathrooms !== 1 ? 's' : ''}</span>
+									</div>
+								{/if}
+							</div>
+						</div>
+					{/if}
+
+					{#if stay.inclusions}
+						<div class="retreat-section">
+							<h3>Inclusions</h3>
+							<p class="retreat-text">{stay.inclusions || '-'}</p>
+						</div>
+					{/if}
+
+					{#if stay.addOnsForPurchase}
+						<div class="retreat-section">
+							<h3>Add-Ons Available</h3>
+							<p class="retreat-text">{stay.addOnsForPurchase || '-'}</p>
+						</div>
+					{/if}
+
+					{#if stay.fees}
+						<div class="retreat-section">
+							<h3>Fees</h3>
+							<p class="retreat-text">{stay.fees || '-'}</p>
+						</div>
+					{/if}
+				{/if}
+
 				{#if stay.notes}
 					<div class="notes-section">
-						<h3>Notes</h3>
-						<p>{stay.notes}</p>
+						<p>{stay.notes || '-'}</p>
 					</div>
 				{/if}
 			</div>
@@ -376,7 +432,7 @@
 
 	.stats-grid {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
 		gap: 1rem;
 		padding-bottom: 1.5rem;
 		border-bottom: 1px solid #eee;
@@ -418,18 +474,82 @@
 		background: #333;
 	}
 
-	.notes-section h3 {
-		font-size: 0.9rem;
-		text-transform: uppercase;
-		color: #888;
-		margin: 0 0 0.5rem 0;
+	.notes-section {
+		padding-top: 1rem;
+		border-top: 1px solid #eee;
 	}
 
 	.notes-section p {
 		margin: 0;
+		font-size: 0.8rem;
+		line-height: 1.4;
+		color: #999;
+	}
+
+	.retreat-section {
+		padding-top: 1rem;
+		border-top: 1px solid #eee;
+	}
+
+	.retreat-section h3 {
+		font-size: 0.9rem;
+		text-transform: uppercase;
+		color: #888;
+		margin: 0 0 0.75rem 0;
+	}
+
+	.retreat-text {
+		margin: 0;
 		font-size: 0.95rem;
-		line-height: 1.5;
+		line-height: 1.6;
 		color: #444;
+	}
+
+	.detail-row {
+		display: flex;
+		justify-content: space-between;
+		margin-bottom: 0.5rem;
+		gap: 1rem;
+	}
+
+	.detail-label {
+		font-weight: 600;
+		color: #666;
+		font-size: 0.9rem;
+	}
+
+	.detail-value {
+		color: #333;
+		font-size: 0.9rem;
+		text-align: right;
+	}
+
+	.layout-grid-retreat {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+	}
+
+	.layout-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 1rem;
+		background: #f8f8f8;
+		border-radius: 8px;
+	}
+
+	.layout-value {
+		font-size: 1.5rem;
+		font-weight: 700;
+		color: #1a1a1a;
+	}
+
+	.layout-label {
+		font-size: 0.75rem;
+		color: #666;
+		text-transform: uppercase;
+		margin-top: 0.25rem;
 	}
 
 	/* Mobile Styles */

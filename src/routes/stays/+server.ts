@@ -46,6 +46,15 @@ export const GET: RequestHandler = async ({ fetch }) => {
 						images: item.Photos?.map((img: any) => img.url) || [],
 						retreat: !!item.retreat,
 						notes: item.notes || "",
+						// Retreat-specific fields
+						inclusions: item.Inclusions || undefined,
+						addOnsForPurchase: item.AddOnsForPurchase || undefined,
+						stayDuration: item.StayDuration || undefined,
+						availableDateFrames: item.AvailableDateFrames || undefined,
+						bedrooms: item.Bedrooms || undefined,
+						beds: item.Beds || undefined,
+						bathrooms: item.Bathrooms || undefined,
+						fees: item.Fees || undefined,
 					}));
 
 					controller.enqueue(encoder.encode(JSON.stringify(chunk) + "\n"));

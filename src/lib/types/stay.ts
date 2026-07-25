@@ -18,4 +18,13 @@ export type Stay = {
 	images: string[];
 	retreat: boolean;
 	notes: string;
+	// Retreat-specific fields
+	inclusions?: string;
+	addOnsForPurchase?: string;
+	stayDuration?: string;
+	availableDateFrames?: string;
+	bedrooms?: number;
+	beds?: number;
+	bathrooms?: number;
+	fees?: string;
 };
