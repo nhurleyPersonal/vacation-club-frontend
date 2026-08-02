@@ -132,7 +132,9 @@
 					</div>
 					<h2>{stay.name || '-'}</h2>
 					<p class="location">
-						{stay.city || '-'}{stay.state ? `, ${stay.state}` : ''}{stay.country ? `, ${stay.country}` : ''}
+						{stay.city || '-'}{stay.state ? `, ${stay.state}` : ''}{stay.country
+							? `, ${stay.country}`
+							: ''}
 					</p>
 				</div>
 
@@ -306,7 +308,7 @@
 	.main-image {
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
+		object-fit: contain;
 		position: absolute;
 		top: 0;
 		left: 0;
